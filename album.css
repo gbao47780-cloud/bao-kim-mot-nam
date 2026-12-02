@@ -154,3 +154,13 @@
 .bk-leaf[data-layout="postcard-note"] .bk-note {line-height:1.45;}
 .bk-leaf[data-layout="postcard-note"]:first-child {background:linear-gradient(110deg,#edf2e9,#f6f3e8);}
 .bk-leaf[data-layout="postcard-note"]:first-child .bk-inscription::before {background:#829785;}
+.bk-return-links {display:flex;flex-wrap:wrap;justify-content:center;gap:4px;margin-top:4px}
+.bk-return-links .postcard-link {margin:0}
+.bk-album .bk-scene-head .bk-photo-tools {flex-wrap:wrap}
+.bk-date-open {border:1px solid #c68e9166;background:#fff8ed;color:var(--wine);border-radius:20px;padding:5px 10px;font:700 .78rem var(--sans)}
+.bk-date-dialog {width:min(92vw,460px);max-height:82dvh;overflow:auto;overscroll-behavior:contain;border:1px solid #c79c86;border-radius:14px;padding:16px;color:var(--ink);background:#fff8ed}
+.bk-date-dialog header {display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
+.bk-date-dialog h2 {margin:0;font:600 1.25rem var(--serif)}
+.bk-date-list {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.bk-date-list button {display:flex;align-items:center;gap:7px;padding:5px;border:1px solid #dfcbb9;border-radius:7px;background:#fffaf4;color:var(--wine);font:600 clamp(12px,3.4vw,15px) var(--sans);font-variant-numeric:tabular-nums}
+.bk-date-list img {width:clamp(30px,9vw,43px);aspect-ratio:1;object-fit:cover;border-radius:3px}

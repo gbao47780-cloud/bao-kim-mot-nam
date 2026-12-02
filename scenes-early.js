@@ -122,7 +122,7 @@ export function mountDoor(ctx) {
         <h1 id="bk-cover-title">Bảo <em>&amp;</em> Kim</h1>
         <p class="bk-dedication">Gửi Kim, người đã làm những ngày bình thường của Bảo trở nên thật đáng nhớ.</p>
         <button type="button" class="primary bk-cover-start">Mở cửa kỷ niệm <span aria-hidden="true">↗</span></button>
-          ${ctx.postcard ? '<button type="button" class="postcard-link cover-postcard">Bưu thiếp hôm nay</button>' : ''}
+        ${ctx.postcard ? '<div class="bk-return-links"><button type="button" class="postcard-link cover-album">Xem lại album</button><button type="button" class="postcard-link cover-postcard">Bưu thiếp hôm nay</button></div>' : ''}
         <p class="bk-cover-date"><time datetime="2025-11-23">23.11.2025</time><span aria-hidden="true">—</span><time datetime="2026-11-23">23.11.2026</time></p>
       </div>
       <figure class="bk-print">
@@ -142,7 +142,10 @@ export function mountDoor(ctx) {
   catsAt(ctx, find(root, '.bk-cover-cats'), 'idle');
   const stage = find(root, '.bk-cover');
   const hinge = find(root, '.bk-hinge');
-    if (ctx.postcard) listen(find(root, '.cover-postcard'), 'click', ctx.postcard, signal);
+  if (ctx.postcard) {
+    listen(find(root, '.cover-postcard'), 'click', ctx.postcard, signal);
+    listen(find(root, '.cover-album'), 'click', ctx.reviewAlbum, signal);
+  }
   const button = find(root, '.bk-cover-start');
   const end = later(signal);
   for (const [asset, part] of [['door-frame', 'frame'], ['door-leaf', 'leaf']]) {
@@ -457,6 +460,7 @@ export function mountAlbum(ctx) {
     <section class="bk-early bk-album" aria-labelledby="bk-album-title">
       <header class="bk-scene-head"><h1 id="bk-album-title">${bookTitle}</h1>
         <div class="bk-photo-tools"><p class="bk-page-count" aria-live="polite"></p>
+          <button type="button" class="bk-date-open" aria-haspopup="dialog" hidden>Tìm theo ngày</button>
           <button type="button" class="bk-filter" aria-pressed="false" hidden>Ảnh đã thích</button></div></header>
       <div class="bk-album-stage">
         <div class="bk-book">
@@ -478,6 +482,10 @@ export function mountAlbum(ctx) {
       <dialog class="bk-note-dialog" aria-label="Lời nhắn trong album">
         <h2></h2><p></p><button type="button" class="secondary">Đóng ×</button>
       </dialog>
+      <dialog class="bk-date-dialog" aria-label="Tìm kỷ niệm theo ngày">
+        <header><h2>Ngày của hai đứa</h2><form method="dialog"><button class="secondary">Đóng</button></form></header>
+        <div class="bk-date-list"></div>
+      </dialog>
       <dialog class="bk-photo-dialog bk-album-viewer" aria-label="Kỷ niệm trong album">
         <div class="bk-viewer-head"><p class="bk-viewer-date"></p><button type="button" class="secondary bk-photo-close" autofocus>Đóng ×</button></div>
         <div class="bk-photo-large"></div>
@@ -498,6 +506,34 @@ export function mountAlbum(ctx) {
     cover.querySelector('.bk-cover-window').append(image);
   }
   const noteDialog = q('.bk-note-dialog');
+  const dateDialog = q('.bk-date-dialog'), dateOpen = q('.bk-date-open');
+  const dateList = q('.bk-date-list');
+  listen(dateOpen, 'click', () => {
+    running = false;
+    sync();
+    dateList.replaceChildren();
+    const dates = new Set();
+    days.forEach((day, index) => {
+      for (const item of day.items) {
+        const date = memoryDate(item);
+        if (!date || dates.has(date)) continue;
+        dates.add(date);
+        const button = document.createElement('button');
+        button.type = 'button';
+        const thumb = new Image();
+        thumb.alt = ''; thumb.loading = 'lazy'; thumb.src = item.thumb || source(item);
+        button.append(thumb, date);
+        button.onclick = () => {
+          dateDialog.close();
+          offset = index - index % 2;
+          draw();
+        };
+        dateList.append(button);
+      }
+    });
+    dateDialog.showModal();
+  }, signal);
+  listen(dateDialog, 'cancel', event => event.stopPropagation(), signal);
   listen(find(noteDialog,'button'),'click',() => noteDialog.close(),signal);
   listen(noteDialog,'close',sync,signal);
   listen(noteDialog,'cancel',e => e.stopPropagation(),signal);
@@ -515,6 +551,8 @@ export function mountAlbum(ctx) {
     filter.hidden = !ctx.review || !opened || !all.some(isFavorite);
     filter.setAttribute('aria-pressed', String(likedOnly));
     filter.disabled = turning;
+    dateOpen.hidden = !ctx.review || !opened || days.length <= 2;
+    dateOpen.disabled = turning;
     filter.textContent = likedOnly ? 'Toàn bộ album' : 'Ảnh đã thích';
     prev.hidden = next.hidden = auto.hidden = !opened || days.length <= 2;
     prev.disabled = turning || offset === 0;
@@ -705,6 +743,16 @@ export function mountAlbum(ctx) {
   listen(viewNext,'click',() => displayMemory(viewerDay,viewerIndex+1),signal);
   swipePages(large,viewPrev,viewNext,signal);
   swipePages(spread,prev,next,signal);
+  listen(q('.bk-album'), 'keydown', event => {
+    if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey ||
+        !opened || noteDialog.open || dateDialog.open) return;
+    const buttons = viewer.open ? [viewPrev, viewNext] : [prev, next];
+    const target = event.key === 'ArrowLeft' ? buttons[0] : event.key === 'ArrowRight' ? buttons[1] : null;
+    if (target && !target.hidden && !target.disabled) {
+      event.preventDefault();
+      target.click();
+    }
+  }, signal);
   listen(filter,'click',() => selectDays(!likedOnly,days[offset]?.key),signal);
   listen(cover,'click',() => open.click(),signal);
   listen(open,'click',() => {

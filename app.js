@@ -10,7 +10,7 @@ const chapterMounts = ['mountDoor','mountWalk','mountAlbum','mountLetter','mount
 const story = {cakeStyle:'garden-berry', cake:null};
 let keepsake = savedCake();
 function loadChapter(number) {
-  if (number <= 3) return import('./scenes-early.js?v=8f6143b69cf8');
+  if (number <= 3) return import('./scenes-early.js?v=f7edabf3a247');
   if (number === 5) return import('./wishes.js?v=9e78244a95fa');
   if (number === 6) return import('./cake-atelier.js?v=acf96ec4face');
   return import('./scenes-late.js?v=8d4772cefcbc');
@@ -131,16 +131,17 @@ function closeReview() {
   document.querySelector('#review-body').replaceChildren();
 }
 async function reviewAlbum() {
-  if (chapter !== chapterNames.length || reviewSession) return;
+  if ((chapter !== chapterNames.length && !(chapter === 1 && keepsake)) || reviewSession) return;
   const container = document.querySelector('#review-body');
   const session = reviewSession = sessionFor(container);
   reviewDialog.showModal();
   try {
-    const [{mountAlbum},memories] = await Promise.all([import('./scenes-early.js?v=8f6143b69cf8'),readMemories()]);
+    const [{mountAlbum},memories] = await Promise.all([import('./scenes-early.js?v=f7edabf3a247'),readMemories()]);
     if (session.signal.aborted) return;
     const cleanup = await mountAlbum({root:container,signal:session.signal,memories,review:true,closeReview,
       next:closeReview,phase(){},cats:{mount(){},play:async()=>{},setPaused(){},setWalking(){}}});
     if (typeof cleanup === 'function') { if(session.signal.aborted) cleanup(); else session.cleanup=cleanup; }
+    if (chapter === 1 && !session.signal.aborted) container.querySelector('.bk-album-open')?.click();
   } catch(e){ if(!session.signal.aborted) showError(container,e); }
 }
 reviewDialog.addEventListener('cancel', e=>{e.preventDefault();closeReview();});
