@@ -122,6 +122,7 @@ export function mountDoor(ctx) {
         <h1 id="bk-cover-title">Bảo <em>&amp;</em> Kim</h1>
         <p class="bk-dedication">Gửi Kim, người đã làm những ngày bình thường của Bảo trở nên thật đáng nhớ.</p>
         <button type="button" class="primary bk-cover-start">Mở cửa kỷ niệm <span aria-hidden="true">↗</span></button>
+          ${ctx.postcard ? '<button type="button" class="postcard-link cover-postcard">Bưu thiếp hôm nay</button>' : ''}
         <p class="bk-cover-date"><time datetime="2025-11-23">23.11.2025</time><span aria-hidden="true">—</span><time datetime="2026-11-23">23.11.2026</time></p>
       </div>
       <figure class="bk-print">
@@ -141,6 +142,7 @@ export function mountDoor(ctx) {
   catsAt(ctx, find(root, '.bk-cover-cats'), 'idle');
   const stage = find(root, '.bk-cover');
   const hinge = find(root, '.bk-hinge');
+    if (ctx.postcard) listen(find(root, '.cover-postcard'), 'click', ctx.postcard, signal);
   const button = find(root, '.bk-cover-start');
   const end = later(signal);
   for (const [asset, part] of [['door-frame', 'frame'], ['door-leaf', 'leaf']]) {

@@ -183,7 +183,7 @@ function heartBloom() {
   return `<div class="late-salute late-finale"><span class="late-heart">${stars}</span></div>`;
 }
 
-export function mountParty({ root, signal, cats, phase, reviewAlbum, replay, memories, arrival, story }) {
+export function mountParty({ root, signal, cats, phase, reviewAlbum, replay, memories, arrival, story, postcard }) {
   root.innerHTML = `
     <section class="late-scene late-party" aria-labelledby="late-party-title">
       <div class="late-bunting" aria-hidden="true">${'<i></i>'.repeat(10)}</div>
@@ -224,12 +224,14 @@ export function mountParty({ root, signal, cats, phase, reviewAlbum, replay, mem
         <button type="button" class="secondary late-firework-button">Thắp pháo hoa</button>
         <button type="button" class="primary late-replay">Xem lại từ đầu</button>
       </div>
+      ${postcard ? '<button type="button" class="postcard-link party-postcard">Bưu thiếp hôm nay</button>' : ''}
       <dialog class="late-letter-review" aria-label="Thư của Bảo gửi Kim"><div class="letter-scroll"><h2>Kim thương,</h2>${LETTER_BODY}</div><button type="button" class="secondary late-close-letter">Đóng thư</button></dialog>
       <div class="late-fireworks" aria-hidden="true"></div>
     </section>`;
 
   const scene = root.querySelector('.late-party');
   const clock = scene.querySelectorAll('.late-clock strong');
+  if (postcard) scene.querySelector('.party-postcard').addEventListener('click', postcard, {signal});
   const effects = scene.querySelector('.late-fireworks');
   setBackdrop(scene, 'party-garden', signal);
   if (story?.cake) {

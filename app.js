@@ -1,5 +1,6 @@
 import { leaveChapter, revealChapter } from './chapter-motion.js?v=c806c25a984b';
 import { createSoundtrack } from './soundtrack.js?v=dda84ec6460f';
+import { openPostcard, rememberCake, savedCake } from './postcard.js?v=d61283941a1c';
 
 const root = document.querySelector('#scene');
 const reviewDialog = document.querySelector('#review');
@@ -7,11 +8,12 @@ const sound = createSoundtrack(document.querySelector('#music'), document.queryS
 const chapterNames = ['Cánh cửa', 'Con đường ký ức', 'Album kỷ niệm', 'Lá thư của Bảo', 'Vườn điều ước', 'Xưởng bánh', 'Bữa tiệc'];
 const chapterMounts = ['mountDoor','mountWalk','mountAlbum','mountLetter','mountWishes','mountAtelier','mountParty'];
 const story = {cakeStyle:'garden-berry', cake:null};
+let keepsake = savedCake();
 function loadChapter(number) {
-  if (number <= 3) return import('./scenes-early.js?v=733962b1f0c4');
+  if (number <= 3) return import('./scenes-early.js?v=8f6143b69cf8');
   if (number === 5) return import('./wishes.js?v=9e78244a95fa');
   if (number === 6) return import('./cake-atelier.js?v=acf96ec4face');
-  return import('./scenes-late.js?v=3b181a4416be');
+  return import('./scenes-late.js?v=8d4772cefcbc');
 }
 let chapter = 0, active, reviewSession, cats, catEngine, kittyGeneration = 0;
 let released = false, albumComplete = false, navigated = false;
@@ -100,9 +102,15 @@ async function openChapter(number) {
         if (session.signal.aborted || navigated || number >= chapterNames.length) return;
         if (number === 3) albumComplete = true;
         navigated = true; return openChapter(number+1);
-      }, replay,reviewAlbum,closeReview
+      }, replay,reviewAlbum,closeReview,
+      postcard: number === 7 || (number === 1 && keepsake)
+        ? () => openPostcard(number === 7 ? story.cakeStyle : keepsake) : null
     };
     const cleanup = await module[chapterMounts[number-1]](ctx);
+    if (number === 7 && !session.signal.aborted) {
+      keepsake = story.cakeStyle;
+      rememberCake(keepsake);
+    }
     if (typeof cleanup === 'function') { if(session.signal.aborted) cleanup(); else session.cleanup = cleanup; }
     try {
       if (old) {
@@ -128,7 +136,7 @@ async function reviewAlbum() {
   const session = reviewSession = sessionFor(container);
   reviewDialog.showModal();
   try {
-    const [{mountAlbum},memories] = await Promise.all([import('./scenes-early.js?v=733962b1f0c4'),readMemories()]);
+    const [{mountAlbum},memories] = await Promise.all([import('./scenes-early.js?v=8f6143b69cf8'),readMemories()]);
     if (session.signal.aborted) return;
     const cleanup = await mountAlbum({root:container,signal:session.signal,memories,review:true,closeReview,
       next:closeReview,phase(){},cats:{mount(){},play:async()=>{},setPaused(){},setWalking(){}}});
@@ -143,5 +151,5 @@ function replay() {
   story.cake = null; story.cakeStyle = 'garden-berry';
   pair.replaceChildren(); albumComplete = false; released = false; return openChapter(1);
 }
-root.addEventListener('click', e=>{if(chapter===1 && e.target.closest('button,[role="button"]')) sound.startAfterGesture();},true);
+root.addEventListener('click', e=>{if(chapter===1 && e.target.closest('.bk-cover-start,.bk-door-hotspot')) sound.startAfterGesture();},true);
 openChapter(1);
