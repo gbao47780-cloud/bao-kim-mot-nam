@@ -349,8 +349,9 @@
 .bk-photo-dialog::backdrop { background: #2e1429bf; }
 .bk-photo-close { display: block; margin: 0 0 10px auto; min-block-size: 44px; }
 .bk-photo-large {
-  block-size: min(70dvh, 680px);
+  block-size: min(70dvh, 680px, calc(100dvh - 165px));
   display: grid;
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
   place-items: center;
   background: #eee0d1;
 }
@@ -447,7 +448,7 @@
 .bk-album-viewer { width:min(92vw,740px); }
 .bk-viewer-head { display:flex; align-items:center; justify-content:space-between; gap:10px; }
 .bk-viewer-date { color:var(--bk-wine);font:italic 1.1rem var(--bk-serif); }
-.bk-album-viewer .bk-photo-large { height:min(62dvh,620px); background:#f4eadb; }
+.bk-album-viewer .bk-photo-large { height:min(62dvh,620px,calc(100dvh - 185px)); background:#f4eadb; }
 .bk-album-viewer .bk-photo-large video { width:100%;height:100%;object-fit:contain; }
 .bk-album-viewer .bk-photo-tools { margin-top:8px; }
 .bk-view-index {font-variant-numeric:tabular-nums;}
